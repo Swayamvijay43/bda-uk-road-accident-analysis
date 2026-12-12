@@ -1,0 +1,18 @@
+# Single-node Hadoop + Pig + Hive. The project folder is mounted at /project.
+#   docker compose up -d --build
+#   docker compose exec hadoop bash scripts/01_hdfs.sh
+services:
+  hadoop:
+    build: ./docker
+    image: bda-p1-hadoop
+    container_name: bda-p1-hadoop
+    hostname: localhost
+    ports:
+      - "9870:9870"    # HDFS NameNode UI
+      - "8088:8088"    # YARN ResourceManager UI
+      - "19888:19888"  # MapReduce job history UI
+    volumes:
+      - .:/project
+      - hadoop-data:/data   # HDFS blocks + Hive metastore survive restarts
+volumes:
+  hadoop-data:

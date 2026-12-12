@@ -1,0 +1,6 @@
+data/raw/
+data/clean/
+results/
+logs/
+charts/out/
+mapreduce/target/
