@@ -19,14 +19,27 @@ https://www.gov.uk/government/statistics/road-safety-data (Open Government Licen
 | `charts/make_charts.py` | Builds 6 PNG charts from `results/` |
 | `report/report_template.md` | Report skeleton with a screenshot checklist |
 
-## Run order (Linux / WSL shell with Hadoop, Pig and Hive on `PATH`, from the project root)
+## Hadoop in Docker (one container: HDFS, YARN, MapReduce, Pig 0.17, Hive 3.1.3)
+
+Needs Docker Desktop (give it at least 6 GB RAM). From the project root, in Git Bash:
 
 ```bash
-python3 data/prepare.py data/raw data/clean --sample-frac 0.05
-(cd mapreduce && mvn package)          # -> mapreduce/target/p1-mapreduce.jar
-scripts/01_hdfs.sh
-scripts/run_all.sh                     # MR, Pig, Hive on sample, then full; times -> logs/scale_test_times.txt
-python3 charts/make_charts.py full
+bash docker/download.sh                # ~1.2 GB of Apache archives into docker/downloads/, checksums verified
+docker compose up -d --build           # first start formats HDFS and creates the Hive metastore
+docker compose logs -f hadoop          # wait for "Hadoop is up"
+```
+
+Web UIs: NameNode http://localhost:9870 · YARN http://localhost:8088 · Job history http://localhost:19888.
+The project folder is mounted at `/project` in the container; HDFS data lives in the `hadoop-data` volume.
+
+## Run order (from the project root)
+
+```bash
+python data/prepare.py data/raw data/clean --sample-frac 0.05     # on Windows
+(cd mapreduce && mvn package)                                      # -> mapreduce/target/p1-mapreduce.jar
+docker compose exec hadoop bash scripts/01_hdfs.sh
+docker compose exec hadoop bash scripts/run_all.sh                 # MR, Pig, Hive on sample, then full
+python charts/make_charts.py full
 ```
 
 Each script logs to `logs/` and copies its results into `results/<sample|full>/`.

@@ -2,22 +2,15 @@
 # Java 8, because Hive 3 does not run on newer Java.
 FROM eclipse-temurin:8-jdk-jammy
 
-ARG HADOOP_VERSION=3.3.6
-ARG PIG_VERSION=0.17.0
-ARG HIVE_VERSION=3.1.3
-ARG APACHE=https://archive.apache.org/dist
-
 RUN apt-get update \
- && apt-get install -y --no-install-recommends procps curl python3 \
+ && apt-get install -y --no-install-recommends procps python3 \
  && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL $APACHE/hadoop/common/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz | tar -xz -C /opt \
- && mv /opt/hadoop-$HADOOP_VERSION /opt/hadoop \
- && rm -rf /opt/hadoop/share/doc
-RUN curl -fsSL $APACHE/pig/pig-$PIG_VERSION/pig-$PIG_VERSION.tar.gz | tar -xz -C /opt \
- && mv /opt/pig-$PIG_VERSION /opt/pig
-RUN curl -fsSL $APACHE/hive/hive-$HIVE_VERSION/apache-hive-$HIVE_VERSION-bin.tar.gz | tar -xz -C /opt \
- && mv /opt/apache-hive-$HIVE_VERSION-bin /opt/hive \
+# Archives come from docker/downloads/ (run docker/download.sh first); ADD unpacks them.
+ADD downloads/hadoop-3.3.6.tar.gz downloads/pig-0.17.0.tar.gz downloads/apache-hive-3.1.3-bin.tar.gz /opt/
+RUN mv /opt/hadoop-3.3.6 /opt/hadoop \
+ && mv /opt/pig-0.17.0 /opt/pig \
+ && mv /opt/apache-hive-3.1.3-bin /opt/hive \
  # Hive 3.1.3 ships guava 19, Hadoop 3.3 needs guava 27: use Hadoop's copy.
  && rm /opt/hive/lib/guava-*.jar \
  && cp /opt/hadoop/share/hadoop/common/lib/guava-27*.jar /opt/hive/lib/

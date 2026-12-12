@@ -5,3 +5,6 @@ logs/
 charts/out/
 mapreduce/target/
 .claude/
+docker/downloads/
+derby.log
+metastore_db/
