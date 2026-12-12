@@ -4,3 +4,4 @@ results/
 logs/
 charts/out/
 mapreduce/target/
+.claude/
