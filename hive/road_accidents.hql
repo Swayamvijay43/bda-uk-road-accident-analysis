@@ -165,6 +165,9 @@ ORDER BY k.age_band;
 -- ---------------------------------------------------------------------------
 -- Q5. Police forces with the most casualties per 1,000 collisions
 -- ---------------------------------------------------------------------------
+-- On the full data Hive turns this join into an in-memory map join whose local
+-- task runs out of memory (return code 3); a normal shuffle join works.
+SET hive.auto.convert.join = false;
 INSERT OVERWRITE LOCAL DIRECTORY '${hivevar:OUT}/q5_police_casualties_per_1000'
 ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
 SELECT p.label AS police_force, a.collisions, k.casualties, k.fatalities,
